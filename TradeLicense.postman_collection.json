@@ -1,0 +1,144 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+		"name": "QH2709 Trade License API (Updated)",
+		"description": "API collection for testing the Trade License Application workflow including file uploads and rejections.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Submit Application (Multipart)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "applicationId",
+							"value": "TL-999",
+							"type": "text"
+						},
+						{
+							"key": "applicantId",
+							"value": "USR-77",
+							"type": "text"
+						},
+						{
+							"key": "applicantName",
+							"value": "John Doe",
+							"type": "text"
+						},
+						{
+							"key": "files",
+							"type": "file",
+							"src": [],
+							"description": "Select one or more files to upload"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:3000/trade-license/submit",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"trade-license",
+						"submit"
+					]
+				},
+				"description": "Submits a new application with file uploads. Use 'form-data' mode in Postman."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Reviewer: Accept",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/trade-license/TL-999/review/accept",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"trade-license",
+						"TL-999",
+						"review",
+						"accept"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Reviewer: Reject",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/trade-license/TL-999/review/reject",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"trade-license",
+						"TL-999",
+						"review",
+						"reject"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Approver: Final Approve",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/trade-license/TL-999/approve",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"trade-license",
+						"TL-999",
+						"approve"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Approver: Reject",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/trade-license/TL-999/approve/reject",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"trade-license",
+						"TL-999",
+						"approve",
+						"reject"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

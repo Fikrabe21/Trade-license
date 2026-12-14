@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeFlow | Enterprise Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+        .role-selector {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0,0,0,0.1);
+            padding: 4px;
+            border-radius: 10px;
+        }
+        .role-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        .role-section { display: none; opacity: 0; transform: translateY(10px); transition: all 0.4s ease; }
+        .role-section.active { display: block; opacity: 1; transform: translateY(0); }
+        
+        .file-list { margin-top: 1rem; font-size: 0.9rem; }
+        .file-item { display: flex; align-items: center; gap: 0.5rem; color: var(--primary); margin-bottom: 4px; }
+        
+        .audit-trail {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .audit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-left: 2px solid var(--glass-border);
+            margin-left: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .audit-item::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--glass-border);
+            border-radius: 50%;
+        }
+        .audit-item.completed::before { background: var(--primary); }
+        .audit-content { flex: 1; }
+        .audit-time { font-size: 0.75rem; color: var(--text-secondary); }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard">
+            <header class="top-nav">
+                <div>
+                    <h1>TradeFlow</h1>
+                    <p class="subtitle">Unified Licensing Console</p>
+                </div>
+                <div class="role-selector">
+                    <button class="role-btn active" onclick="switchRole('submitter', this)">Submitter</button>
+                    <button class="role-btn" onclick="switchRole('reviewer', this)">Reviewer</button>
+                    <button class="role-btn" onclick="switchRole('approver', this)">Approver</button>
+                </div>
+            </header>
+
+            <div class="workflow" id="workflowSteps">
+                <div class="step" data-step="1"><div class="step-icon">1</div><span class="step-label">Draft</span></div>
+                <div class="step" data-step="2"><div class="step-icon">2</div><span class="step-label">Review</span></div>
+                <div class="step" data-step="3"><div class="step-icon">3</div><span class="step-label">Approval</span></div>
+                <div class="step" data-step="4"><div class="step-icon">4</div><span class="step-label">Issued</span></div>
+            </div>
+
+            <div class="card-grid">
+                <!-- Submitter Section -->
+                <section class="card role-section active" id="section-submitter">
+                    <h2><i data-lucide="file-plus"></i> Submit Application</h2>
+                    <form id="submitForm" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="appId">Application ID</label>
+                            <input type="text" id="appId" placeholder="e.g. TL-2024-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="applicantName">Full Name</label>
+                            <input type="text" id="applicantName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fileInput">Supporting Documents</label>
+                            <input type="file" id="fileInput" multiple required style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit for Review</button>
+                    </form>
+                </section>
+
+                <!-- Reviewer Section -->
+                <section class="card role-section" id="section-reviewer">
+                    <h2><i data-lucide="search"></i> Review Panel</h2>
+                    <div id="reviewerContent">
+                        <p>No application pending review.</p>
+                    </div>
+                    <div id="reviewerActions" style="display:none; margin-top: 1rem; display: flex; gap: 10px;">
+                        <button class="btn btn-outline" onclick="handleAction('review')">
+                            <i data-lucide="check-circle"></i> Verify
+                        </button>
+                        <button class="btn btn-danger" onclick="handleAction('review-reject')">
+                            <i data-lucide="x-circle"></i> Reject
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Approver Section -->
+                <section class="card role-section" id="section-approver">
+                    <h2><i data-lucide="shield-check"></i> Approval Desk</h2>
+                    <div id="approverContent">
+                        <p>No application awaiting approval.</p>
+                    </div>
+                    <div id="approverActions" style="display:none; margin-top: 1rem; display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="handleAction('approve')">
+                            <i data-lucide="award"></i> Finalize
+                        </button>
+                        <button class="btn btn-danger" onclick="handleAction('approve-reject')">
+                            <i data-lucide="x-octagon"></i> Reject
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Global Audit Log -->
+                <section class="card">
+                    <h2><i data-lucide="activity"></i> Progress & Audit Log</h2>
+                    <div id="statusPanel">
+                        <div class="status-row"><span>Global Status</span><span class="badge badge-pending" id="currentStatus">None</span></div>
+                        <div class="audit-trail" id="auditTrail" style="margin-top: 1.5rem;">
+                            <div class="audit-item" id="audit-draft">
+                                <div class="audit-content">
+                                    <strong>Draft / Submission</strong>
+                                    <div class="audit-time" id="time-draft">Waiting...</div>
+                                </div>
+                            </div>
+                            <div class="audit-item" id="audit-review">
+                                <div class="audit-content">
+                                    <strong>Review Phase</strong>
+                                    <div class="audit-time" id="time-review">Pending...</div>
+                                </div>
+                            </div>
+                            <div class="audit-item" id="audit-approval">
+                                <div class="audit-content">
+                                    <strong>Approval Phase</strong>
+                                    <div class="audit-time" id="time-approval">Pending...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification"></div>
+    <script src="app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

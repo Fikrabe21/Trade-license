@@ -1,0 +1,33 @@
+import { ApplicationStatus } from '../value-objects/ApplicationStatus';
+export declare class TradeLicenseApplication {
+    private _applicantName;
+    private _id;
+    private _status;
+    private _applicantId;
+    private _documents;
+    private _sequenceOrder;
+    private _submittedAt?;
+    private _reviewedAt?;
+    private _approvedAt?;
+    private constructor();
+    static createNew(id: string, applicantId: string, _name: string): TradeLicenseApplication;
+    get applicantName(): string;
+    get id(): string;
+    get applicantId(): string;
+    get status(): ApplicationStatus;
+    get sequenceOrder(): number;
+    get documents(): string[];
+    get submittedAt(): Date | undefined;
+    get reviewedAt(): Date | undefined;
+    get approvedAt(): Date | undefined;
+    static reconstitute(id: string, applicantId: string, applicantName: string, status: ApplicationStatus, documents: string[], sequenceOrder: number, submittedAt?: Date, reviewedAt?: Date, approvedAt?: Date): TradeLicenseApplication;
+    attachDocuments(docs: string[]): void;
+    submit(): void;
+    cancel(): void;
+    accept(): void;
+    reject(): void;
+    adjust(): void;
+    approve(): void;
+    finalReject(): void;
+    reread(): void;
+}
